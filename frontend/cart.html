@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Cart</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <h1>Your Cart</h1>
+  <div id="cart-items"></div>
+  <h2 id="total"></h2>
+
+  <label>Shipping Address: <input id="address" /></label><br><br>
+
+<script>
+document.getElementById('payBtn').onclick = async () => {
+  const cart = JSON.parse(localStorage.getItem('cart')) || [];
+  const total = cart.reduce((sum, item) => sum + item.quantity * 100, 0); // Replace 100 with actual price lookup
+
+  const res = await fetch('http://localhost:5000/api/payment/create-order', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ amount: total })
+  });
+  const data = await res.json();
+
+  const options = {
+    key: "your_key_id", // Replace
+    amount: data.amount,
+    currency: data.currency,
+    order_id: data.id,
+    handler: function (response) {
+      alert("Payment successful!");
+    }
+  };
+
+  const rzp = new Razorpay(options);
+  rzp.open();
+};
+</script>
+
+</body>
+</html>

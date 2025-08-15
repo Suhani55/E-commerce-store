@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Edit Product</title>
+</head>
+<body>
+  <h2>Edit Product</h2>
+  <form id="editForm">
+    <input type="text" id="name" placeholder="Product Name" required><br>
+    <input type="number" id="price" placeholder="Price" required><br>
+    <textarea id="description" placeholder="Description"></textarea><br>
+    <input type="text" id="imageUrl" placeholder="Image URL"><br>
+    <button type="submit">Update Product</button>
+  </form>
+
+  <script>
+    const productId = new URLSearchParams(window.location.search).get("id");
+
+    // Load existing data
+    fetch(`/api/products/${productId}`)
+      .then(res => res.json())
+      .then(product => {
+        document.getElementById("name").value = product.name;
+        document.getElementById("price").value = product.price;
+        document.getElementById("description").value = product.description;
+        document.getElementById("imageUrl").value = product.imageUrl || "";
+      });
+
+    // Handle update
+    document.getElementById("editForm").addEventListener("submit", e => {
+      e.preventDefault();
+
+      fetch(`/api/products/${productId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: document.getElementById("name").value,
+          price: document.getElementById("price").value,
+          description: document.getElementById("description").value,
+          imageUrl: document.getElementById("imageUrl").value
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        alert("Product updated successfully!");
+        window.location.href = "/products.html"; // Redirect to product list
+      })
+      .catch(err => console.error(err));
+    });
+  </script>
+</body>
+</html>
